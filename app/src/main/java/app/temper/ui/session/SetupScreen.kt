@@ -1,6 +1,12 @@
 package app.temper.ui.session
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -19,7 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Icon
@@ -38,7 +44,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.temper.R
 import app.temper.container
 import app.temper.data.Kind
@@ -57,7 +67,14 @@ import app.temper.ui.components.SectionTitle
 import app.temper.ui.components.SelectCard
 import app.temper.ui.components.Stepper
 import app.temper.ui.components.SwitchRow
-import app.temper.ui.components.TopBar
+import app.temper.ui.components.ArtIcon
+import app.temper.ui.components.Banner
+import app.temper.ui.components.ExpandCard
+import app.temper.ui.components.HintCard
+import app.temper.ui.components.OnArt
+import app.temper.ui.components.OnArtMuted
+import app.temper.ui.kindArt
+import app.temper.ui.styleArt
 import app.temper.ui.components.UCard
 import app.temper.ui.components.UTextField
 import app.temper.ui.fearFace
@@ -69,6 +86,7 @@ import app.temper.ui.planShape
 import app.temper.ui.styleName
 import app.temper.ui.temp
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import kotlinx.coroutines.launch
 
@@ -126,15 +144,29 @@ fun SetupScreen(kind: Kind, data: TemperData, go: Go) {
         go.back()
     }
 
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
-        TopBar(kindName(kind), onBack = { go.back() })
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         Column(
             Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp),
         ) {
+            Spacer(Modifier.height(10.dp))
+            Box {
+                Banner(kindArt(kind), Modifier.fillMaxWidth(), minHeight = 170.dp) {
+                    Text(kindName(kind), style = UType.Display.copy(color = OnArt))
+                    Text(stringResource(when (kind) { Kind.COLD -> R.string.setup_cold_sub; Kind.CONTRAST -> R.string.setup_contrast_sub; Kind.SAUNA -> R.string.setup_sauna_sub }), style = UType.Muted.copy(color = OnArtMuted))
+                }
+                IconButton(onClick = { go.back() }, Modifier.padding(8.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.45f))) {
+                    Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back), tint = OnArt)
+                }
+            }
+            HintCard(
+                kind.name.lowercase(),
+                stringResource(when (kind) { Kind.COLD -> R.string.setup_target_note; Kind.CONTRAST -> R.string.setup_contrast_note; Kind.SAUNA -> R.string.setup_sauna_phone }),
+                s, Modifier.padding(top = 12.dp), color,
+            )
             when (kind) {
                 Kind.COLD -> {
                     SectionTitle(stringResource(R.string.setup_where))
-                    ChipRow(Style.of(Kind.COLD), coldStyle, color) { coldStyle = it; if (it != Style.SHOWER) knowWater = true }
+                    StyleRow(Style.of(Kind.COLD), coldStyle, color) { coldStyle = it; if (it != Style.SHOWER) knowWater = true }
                     if (coldStyle == Style.OPEN || coldStyle == Style.ICE) SpotField(spot, spots) { spot = it }
 
                     SectionTitle(stringResource(R.string.setup_water))
@@ -150,31 +182,25 @@ fun SetupScreen(kind: Kind, data: TemperData, go: Go) {
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Plans.coldTargets.forEach { t -> Chip(Words.clock(t), t == target, { target = t }, color) }
                     }
-                    Spacer(Modifier.height(8.dp))
                     val limit = if (knowWater) Plans.coldLimit(waterC) else null
                     if (limit != null && target > limit) {
                         Note(Icons.Rounded.WarningAmber, stringResource(R.string.setup_limit_warn, Words.clock(limit)), U.c.danger)
-                    } else {
-                        Note(Icons.Rounded.Info, stringResource(R.string.setup_target_note), U.c.muted)
                     }
 
-                    SectionTitle(stringResource(R.string.setup_ritual))
-                    UCard {
+                    Spacer(Modifier.height(10.dp))
+                    val ritual = listOfNotNull(
+                        if (breathe) stringResource(R.string.step_breathe) else null,
+                        if (shiver) stringResource(R.string.step_warm) else null,
+                    )
+                    ExpandCard(R.drawable.glyph_wind, stringResource(R.string.setup_ritual), ritual.joinToString(" · ").ifEmpty { stringResource(R.string.off) }, color = color, soft = U.c.iceSoft) {
                         SwitchRow(stringResource(R.string.setup_breathe), stringResource(R.string.setup_breathe_sub), breathe, { breathe = it }, color)
                         SwitchRow(stringResource(R.string.setup_shiver), stringResource(R.string.setup_shiver_sub), shiver, { shiver = it }, color)
                     }
                 }
                 Kind.SAUNA -> {
-                    UCard(padding = androidx.compose.foundation.layout.PaddingValues(14.dp)) {
-                        Row(verticalAlignment = Alignment.Top) {
-                            Icon(Icons.Rounded.Info, null, tint = color, modifier = Modifier.size(20.dp))
-                            Spacer(Modifier.width(10.dp))
-                            Text(stringResource(R.string.setup_sauna_phone), style = UType.Muted.copy(color = U.c.ink))
-                        }
-                    }
                     SectionTitle(stringResource(R.string.setup_where))
-                    ChipRow(Style.of(Kind.SAUNA), saunaStyle, color) { saunaStyle = it }
-                    Spacer(Modifier.height(4.dp))
+                    StyleRow(Style.of(Kind.SAUNA), saunaStyle, color) { saunaStyle = it }
+                    Spacer(Modifier.height(10.dp))
                     UCard {
                         Stepper(
                             stringResource(R.string.setup_sauna_temp), temp(saunaC, s.unit),
@@ -184,7 +210,6 @@ fun SetupScreen(kind: Kind, data: TemperData, go: Go) {
                     PlanList(plans, plan, color, kind, go) { planKey = it.key }
                 }
                 Kind.CONTRAST -> {
-                    Note(Icons.Rounded.Info, stringResource(R.string.setup_contrast_note), U.c.muted)
                     PlanList(plans, plan, color, kind, go) { planKey = it.key }
                 }
             }
@@ -206,9 +231,23 @@ fun SetupScreen(kind: Kind, data: TemperData, go: Go) {
 }
 
 @Composable
-private fun ChipRow(styles: List<Style>, selected: Style, color: Color, onPick: (Style) -> Unit) {
-    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        styles.forEach { st -> Chip(styleName(st), st == selected, { onPick(st) }, color) }
+private fun StyleRow(styles: List<Style>, selected: Style, color: Color, onPick: (Style) -> Unit) {
+    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        styles.forEach { st ->
+            val on = st == selected
+            Column(
+                Modifier.weight(1f).fillMaxHeight().clip(U.RMd)
+                    .background(if (on) color.copy(alpha = 0.16f) else U.c.surface)
+                    .border(if (on) 1.5.dp else 1.dp, if (on) color.copy(alpha = 0.7f) else U.c.line, U.RMd)
+                    .selectable(on, role = Role.RadioButton) { onPick(st) }
+                    .padding(horizontal = 4.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                ArtIcon(styleArt(st), 52.dp)
+                Spacer(Modifier.height(6.dp))
+                Text(styleName(st), style = UType.Small.copy(fontSize = 13.sp, lineHeight = 15.sp, color = if (on) color else U.c.muted, textAlign = TextAlign.Center), maxLines = 2)
+            }
+        }
     }
 }
 
@@ -238,7 +277,7 @@ private fun PlanList(plans: List<Plan>, plan: Plan, color: Color, kind: Kind, go
                     Text(planName(p), style = UType.Strong)
                     Text(planShape(p) + " · " + stringResource(R.string.about_min, (p.totalSec + 59) / 60), style = UType.Muted)
                     val note = planNote(p)
-                    if (note.isNotEmpty()) {
+                    if (note.isNotEmpty() && p.key == plan.key) {
                         Spacer(Modifier.height(4.dp))
                         Text(note, style = UType.Small.copy(color = U.c.muted))
                     }

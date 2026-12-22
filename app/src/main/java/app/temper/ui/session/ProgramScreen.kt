@@ -1,6 +1,5 @@
 package app.temper.ui.session
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -44,6 +43,7 @@ import app.temper.ui.components.UTextField
 import app.temper.ui.kindColor
 import app.temper.ui.planShape
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 
 /** A contrast or sauna program of the user's own. [id] 0 makes a new one. */
@@ -69,7 +69,7 @@ fun ProgramScreen(kind: Kind, id: Long, onDone: () -> Unit) {
     val heatStep = if (sauna) 60 else 15
     val program = Program(id, kind.name, name.trim(), heat, cold, rest, rounds, endCold)
 
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         TopBar(stringResource(if (id == 0L) R.string.program_new else R.string.program_edit), onBack = onDone) {
             if (id != 0L) IconButton(onClick = { askDelete = true }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete), tint = U.c.muted) }
         }

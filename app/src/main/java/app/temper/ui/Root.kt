@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -22,13 +21,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.MenuBook
-import androidx.compose.material.icons.rounded.Hardware
 import androidx.compose.material.icons.rounded.LocalFireDepartment
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,9 +35,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -75,6 +66,10 @@ import app.temper.ui.blade.BladeTab
 import app.temper.ui.blade.JournalScreen
 import app.temper.ui.blade.SessionEditScreen
 import app.temper.ui.components.CelebrateDialog
+import app.temper.ui.components.Tour
+import app.temper.ui.components.TourState
+import app.temper.ui.components.TourStep
+import app.temper.ui.components.tourTarget
 import app.temper.ui.components.rememberNow
 import app.temper.ui.forge.ForgeTab
 import app.temper.ui.forge.TrialsScreen
@@ -87,8 +82,11 @@ import app.temper.ui.session.FinishScreen
 import app.temper.ui.session.ProgramScreen
 import app.temper.ui.session.RunScreen
 import app.temper.ui.session.SetupScreen
-import app.temper.ui.theme.Inter
+import app.temper.ui.theme.Sans
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.res.painterResource
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.temperColor
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -179,7 +177,7 @@ fun TemperRoot(openRoute: MutableStateFlow<String?>, settings: Settings) {
     NavHost(
         navController = nav,
         startDestination = start,
-        modifier = Modifier.background(U.c.bg),
+        modifier = Modifier.paper(),
         enterTransition = { fadeIn(tween(240)) },
         exitTransition = { fadeOut(tween(180)) },
         popEnterTransition = { fadeIn(tween(240)) },
@@ -218,7 +216,7 @@ fun TemperRoot(openRoute: MutableStateFlow<String?>, settings: Settings) {
         composable("settings") { SettingsScreen(settings, onBack = { go.back() }) }
     }
 
-    if (settings.onboarded && sessions != null && run == null && route != "run" && route != "welcome" && route?.startsWith("finish") != true) Celebrations(data)
+    if (settings.onboarded && sessions != null && run == null && route != "run" && route != "welcome" && route?.startsWith("finish") != true && "tour" in settings.seenHints) Celebrations(data)
 }
 
 /** New marks, a new temper and a finished trial, each celebrated once. */
@@ -234,6 +232,7 @@ private fun Celebrations(data: TemperData) {
             eyebrow = stringResource(R.string.trial_done),
             title = trialTitle(trial.trial),
             text = stringResource(R.string.trial_done_text),
+            art = R.drawable.mark_star,
         ) { container.scope.launch { container.settings.update { it.copy(trial = "", trialsDone = it.trialsDone + trial.trial.id) } } }
         fresh.isNotEmpty() -> {
             val b = fresh.last()
@@ -243,6 +242,7 @@ private fun Celebrations(data: TemperData) {
                 eyebrow = stringResource(R.string.mark_unlocked),
                 title = badgeTitle(b.id),
                 text = badgeText(b.id) + if (fresh.size > 1) "\n" + stringResource(R.string.mark_more, fresh.size - 1) else "",
+                art = badgeArt(b.id),
             ) { container.scope.launch { container.settings.update { it.copy(seenBadges = it.seenBadges + fresh.map { f -> f.id }) } } }
         }
         data.level > s.levelSeen -> CelebrateDialog(
@@ -256,44 +256,51 @@ private fun Celebrations(data: TemperData) {
 
 @Composable
 private fun MainTabs(tab: Tab, onTab: (Tab) -> Unit, go: Go, data: TemperData) {
-    Column(Modifier.fillMaxSize().background(U.c.bg)) {
+    val container = LocalContext.current.container
+    val tour = remember { TourState() }
+    Column(Modifier.fillMaxSize().paper()) {
         Box(Modifier.weight(1f)) {
             when (tab) {
-                Tab.FORGE -> ForgeTab(data, go, onTab)
+                Tab.FORGE -> ForgeTab(data, go, onTab, tour)
                 Tab.BLADE -> BladeTab(data, go)
                 Tab.LEARN -> LearnTab(go)
                 Tab.ME -> MeTab(data, go)
             }
         }
-        HorizontalDivider(color = U.c.line)
         Row(
-            Modifier.fillMaxWidth().background(U.c.surface).navigationBarsPadding().height(66.dp).padding(horizontal = 8.dp),
+            Modifier.fillMaxWidth().tourTarget(tour, "tabs").paper(U.c.surface).navigationBarsPadding().height(66.dp).padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.SpaceAround,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            NavItem(Icons.Rounded.LocalFireDepartment, stringResource(R.string.tab_forge), tab == Tab.FORGE) { onTab(Tab.FORGE) }
-            NavItem(Icons.Rounded.Hardware, stringResource(R.string.tab_blade), tab == Tab.BLADE) { onTab(Tab.BLADE) }
-            NavItem(Icons.AutoMirrored.Rounded.MenuBook, stringResource(R.string.tab_learn), tab == Tab.LEARN) { onTab(Tab.LEARN) }
-            NavItem(Icons.Rounded.Person, stringResource(R.string.tab_me), tab == Tab.ME) { onTab(Tab.ME) }
+            NavItem(R.drawable.glyph_flame, stringResource(R.string.tab_forge), tab == Tab.FORGE) { onTab(Tab.FORGE) }
+            NavItem(R.drawable.glyph_dagger, stringResource(R.string.tab_blade), tab == Tab.BLADE) { onTab(Tab.BLADE) }
+            NavItem(R.drawable.glyph_book, stringResource(R.string.tab_learn), tab == Tab.LEARN) { onTab(Tab.LEARN) }
+            NavItem(R.drawable.glyph_person, stringResource(R.string.tab_me), tab == Tab.ME) { onTab(Tab.ME) }
         }
     }
+    if (tab == Tab.FORGE && "tour" !in data.settings.seenHints) Tour(
+        tour,
+        listOfNotNull(
+            TourStep("blade", stringResource(R.string.tour_blade), stringResource(R.string.tour_blade_t)),
+            TourStep("start", stringResource(R.string.tour_start), stringResource(R.string.tour_start_t)),
+            if (data.settings.coldGoal > 0 || data.settings.heatGoal > 0) TourStep("week", stringResource(R.string.tour_week), stringResource(R.string.tour_week_t)) else null,
+            TourStep("tabs", stringResource(R.string.tour_tabs), stringResource(R.string.tour_tabs_t)),
+        ),
+    ) { container.scope.launch { container.settings.update { it.copy(seenHints = it.seenHints + "tour") } } }
 }
 
 @Composable
-private fun RowScope.NavItem(icon: ImageVector, label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RowScope.NavItem(icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
     val color = if (selected) U.c.accent else U.c.faint
     Column(
         Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(14.dp))
             .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClick)
             .padding(vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(
-            Modifier.clip(RoundedCornerShape(50)).background(if (selected) U.c.accentSoft else Color.Transparent).padding(horizontal = 18.dp, vertical = 4.dp),
-        ) { Icon(icon, null, Modifier.size(22.dp), tint = color) }
-        Spacer(Modifier.height(3.dp))
-        Text(label, fontFamily = Inter, fontSize = 11.5.sp, color = color, maxLines = 1)
+        Icon(painterResource(icon), null, Modifier.size(28.dp), tint = color)
+        Spacer(Modifier.height(2.dp))
+        Text(label, fontFamily = Sans, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, fontSize = 13.sp, color = color, maxLines = 1)
     }
 }

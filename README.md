@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/logo.svg" width="96" alt="Temper logo" />
+<img src="docs/logo.png" width="96" alt="Temper logo" />
 
 # Temper
 
@@ -87,3 +87,5 @@ Kotlin, Jetpack Compose, Room and DataStore. Releases are built and signed by Gi
 ## License
 
 [MIT](LICENSE). Part of [Stillcraft](https://bigdevwhale.github.io/stillcraft/), small tools for a quieter mind.
+
+The typefaces, Alegreya and Alegreya Sans, are under the [SIL Open Font License](licenses).

@@ -1,6 +1,5 @@
 package app.temper.ui.blade
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -59,6 +58,7 @@ import app.temper.ui.styleName
 import app.temper.ui.temp
 import app.temper.ui.timeOf
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import java.time.Instant
 import java.time.ZoneId
 
@@ -111,7 +111,7 @@ fun SessionEditScreen(id: Long, data: TemperData, onDone: () -> Unit) {
         onDone()
     }
 
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         TopBar(stringResource(if (id == 0L) R.string.session_add else R.string.session_edit), onBack = onDone) {
             if (id != 0L) IconButton(onClick = { askDelete = true }) { Icon(Icons.Rounded.Delete, stringResource(R.string.delete), tint = U.c.muted) }
         }

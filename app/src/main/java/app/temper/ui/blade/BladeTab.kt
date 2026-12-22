@@ -60,9 +60,14 @@ import app.temper.ui.badgeColor
 import app.temper.ui.badgeIcon
 import app.temper.ui.badgeText
 import app.temper.ui.badgeTitle
+import app.temper.ui.components.BLADE_RATIO
 import app.temper.ui.components.Blade
 import app.temper.ui.components.CelebrateDialog
-import app.temper.ui.components.IconDisc
+import app.temper.ui.badgeArt
+import app.temper.ui.components.ArtIcon
+import app.temper.ui.components.HintCard
+import app.temper.ui.components.Segmented
+import androidx.compose.runtime.saveable.rememberSaveable
 import app.temper.ui.components.ScoreLine
 import app.temper.ui.components.SectionTitle
 import app.temper.ui.components.SoftButton
@@ -78,6 +83,7 @@ import app.temper.ui.minutesText
 import app.temper.ui.temp
 import app.temper.ui.theme.TemperColors
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import app.temper.ui.theme.temperColor
 import kotlinx.coroutines.Dispatchers
@@ -88,12 +94,15 @@ import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
 
+private enum class Page { DAYS, NUMBERS, MARKS }
+
 @Composable
 fun BladeTab(data: TemperData, go: Go) {
     val context = LocalContext.current
     val st = data.stats
     val scope = rememberCoroutineScope()
     val layer = rememberGraphicsLayer()
+    var page by rememberSaveable { mutableStateOf(Page.DAYS) }
     var shownBadge by remember { mutableStateOf<String?>(null) }
     val shareTitle = stringResource(R.string.share_blade)
     val shareText = stringResource(R.string.share_text, levelName(data.level), st.count)
@@ -110,17 +119,18 @@ fun BladeTab(data: TemperData, go: Go) {
         }
         Spacer(Modifier.height(12.dp))
 
+        HintCard("blade", stringResource(R.string.hint_blade), data.settings, Modifier.padding(bottom = 12.dp))
+
         // Drawn into a layer so it can be shared as a picture.
         Column(
             Modifier
                 .drawWithContent { layer.record { this@drawWithContent.drawContent() }; drawLayer(layer) }
                 .clip(U.RLg)
-                .background(U.c.surface)
-                .border(1.dp, U.c.line, U.RLg)
+                .paper(U.c.surface)
                 .padding(16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Blade(layersOf(data.sessions), data.level, st.glow, st.streak, Modifier.fillMaxWidth().aspectRatio(2.6f))
+            Blade(layersOf(data.sessions), data.level, st.glow, st.streak, Modifier.fillMaxWidth().aspectRatio(BLADE_RATIO))
             Spacer(Modifier.height(10.dp))
             Text(levelName(data.level), style = UType.Title.copy(color = temperColor(data.level).let { if (data.level == 2) U.c.gold else it }))
             Text(
@@ -149,84 +159,93 @@ fun BladeTab(data: TemperData, go: Go) {
             )
         }
 
-        // Numbers.
-        SectionTitle(stringResource(R.string.blade_numbers))
-        UCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat("${st.count}", stringResource(R.string.stat_sessions), Modifier.weight(1f))
-                Stat("${st.streak}", stringResource(R.string.stat_streak), Modifier.weight(1f), color = U.c.accent)
-                Stat("${st.bestStreak}", stringResource(R.string.stat_best), Modifier.weight(1f))
+        Spacer(Modifier.height(18.dp))
+        Segmented(
+            Page.entries, page,
+            { stringResource(when (it) { Page.DAYS -> R.string.blade_days; Page.NUMBERS -> R.string.blade_numbers; Page.MARKS -> R.string.blade_marks }) },
+            { page = it },
+        )
+        when (page) {
+            Page.DAYS -> {
+                // Five weeks of the forge.
+                SectionTitle(stringResource(R.string.blade_calendar))
+                UCard { Calendar(data) }
+                SectionTitle(stringResource(R.string.journal))
+                UCard(onClick = { go.journal() }) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.journal_open), style = UType.Strong)
+                            Text(stringResource(R.string.journal_open_sub), style = UType.Muted)
+                        }
+                        Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = U.c.faint)
+                    }
+                }
+                Spacer(Modifier.height(10.dp))
+                SoftButton(stringResource(R.string.session_add), { go.session(0) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Add)
             }
-            Spacer(Modifier.height(14.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                Stat(minutesText(st.coldSec), stringResource(R.string.stat_cold), Modifier.weight(1f), color = U.c.ice)
-                Stat(minutesText(st.heatSec), stringResource(R.string.stat_heat), Modifier.weight(1f), color = U.c.accent)
-                Stat(if (st.longestCold > 0) Words.clock(st.longestCold) else "—", stringResource(R.string.stat_longest), Modifier.weight(1f))
-            }
-            st.coldestWater?.let {
+            Page.NUMBERS -> {
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
-                    Stat(temp(it, data.settings.unit), stringResource(R.string.stat_coldest), Modifier.weight(1f), color = U.c.ice)
-                    Stat("${st.rounds}", stringResource(R.string.stat_rounds), Modifier.weight(1f))
-                    Stat("${st.fullWeeks}", stringResource(R.string.stat_weeks), Modifier.weight(1f))
+                // Numbers.
+                UCard {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        Stat("${st.count}", stringResource(R.string.stat_sessions), Modifier.weight(1f))
+                        Stat("${st.streak}", stringResource(R.string.stat_streak), Modifier.weight(1f), color = U.c.accent)
+                        Stat("${st.bestStreak}", stringResource(R.string.stat_best), Modifier.weight(1f))
+                    }
+                    Spacer(Modifier.height(14.dp))
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                        Stat(minutesText(st.coldSec), stringResource(R.string.stat_cold), Modifier.weight(1f), color = U.c.ice)
+                        Stat(minutesText(st.heatSec), stringResource(R.string.stat_heat), Modifier.weight(1f), color = U.c.accent)
+                        Stat(if (st.longestCold > 0) Words.clock(st.longestCold) else "—", stringResource(R.string.stat_longest), Modifier.weight(1f))
+                    }
+                    st.coldestWater?.let {
+                        Spacer(Modifier.height(14.dp))
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+                            Stat(temp(it, data.settings.unit), stringResource(R.string.stat_coldest), Modifier.weight(1f), color = U.c.ice)
+                            Stat("${st.rounds}", stringResource(R.string.stat_rounds), Modifier.weight(1f))
+                            Stat("${st.fullWeeks}", stringResource(R.string.stat_weeks), Modifier.weight(1f))
+                        }
+                    }
+                }
+                // Fear going down.
+                if (st.fears.size >= 3) {
+                    SectionTitle(stringResource(R.string.fear_title))
+                    UCard {
+                        ScoreLine(st.fears.takeLast(40), U.c.sage, Modifier.fillMaxWidth().height(110.dp))
+                        Spacer(Modifier.height(10.dp))
+                        val a = st.fearFirst
+                        val b = st.fearLast
+                        Text(
+                            if (a != null && b != null) stringResource(R.string.fear_trend, "%.1f".format(locale(), a), "%.1f".format(locale(), b))
+                            else stringResource(R.string.fear_soon),
+                            style = UType.Muted,
+                        )
+                    }
                 }
             }
-        }
-
-        // Fear going down.
-        if (st.fears.size >= 3) {
-            SectionTitle(stringResource(R.string.fear_title))
-            UCard {
-                ScoreLine(st.fears.takeLast(40), U.c.sage, Modifier.fillMaxWidth().height(110.dp))
-                Spacer(Modifier.height(10.dp))
-                val a = st.fearFirst
-                val b = st.fearLast
-                Text(
-                    if (a != null && b != null) stringResource(R.string.fear_trend, "%.1f".format(locale(), a), "%.1f".format(locale(), b))
-                    else stringResource(R.string.fear_soon),
-                    style = UType.Muted,
-                )
-            }
-        }
-
-        // Five weeks of the forge.
-        SectionTitle(stringResource(R.string.blade_calendar))
-        UCard { Calendar(data) }
-
-        // Marks.
-        SectionTitle(stringResource(R.string.marks_title, data.badges.size, Badges.all.size))
-        UCard {
-            val got = data.badges.map { it.id }.toSet()
-            Badges.all.chunked(4).forEach { row ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
-                    row.forEach { id ->
-                        val (color, soft) = badgeColor(id)
-                        val has = id in got
-                        Column(
-                            Modifier.weight(1f).clip(U.RSm).clickable { shownBadge = id }.padding(vertical = 6.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                        ) {
-                            Box(Modifier.alpha(if (has) 1f else 0.3f)) { IconDisc(badgeIcon(id), 46.dp, if (has) color else U.c.faint, if (has) soft else U.c.surface2) }
-                            Spacer(Modifier.height(4.dp))
-                            Text(badgeTitle(id), style = UType.Small.copy(fontSize = 10.5.sp, textAlign = TextAlign.Center, color = if (has) U.c.muted else U.c.faint), maxLines = 2)
+            Page.MARKS -> {
+                // Marks.
+                SectionTitle(stringResource(R.string.marks_title, data.badges.size, Badges.all.size))
+                UCard {
+                    val got = data.badges.map { it.id }.toSet()
+                    Badges.all.chunked(4).forEach { row ->
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                            row.forEach { id ->
+                                val has = id in got
+                                Column(
+                                    Modifier.weight(1f).clip(U.RSm).clickable { shownBadge = id }.padding(horizontal = 3.dp, vertical = 6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                ) {
+                                    ArtIcon(badgeArt(id), 60.dp, Modifier.alpha(if (has) 1f else 0.25f))
+                                    Spacer(Modifier.height(4.dp))
+                                    Text(badgeTitle(id), style = UType.Small.copy(fontSize = 12.5.sp, textAlign = TextAlign.Center, color = if (has) U.c.muted else U.c.faint), maxLines = 2)
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-
-        SectionTitle(stringResource(R.string.journal))
-        UCard(onClick = { go.journal() }) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.journal_open), style = UType.Strong)
-                    Text(stringResource(R.string.journal_open_sub), style = UType.Muted)
-                }
-                Icon(Icons.AutoMirrored.Rounded.KeyboardArrowRight, null, tint = U.c.faint)
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        SoftButton(stringResource(R.string.session_add), { go.session(0) }, Modifier.fillMaxWidth(), icon = Icons.Rounded.Add)
         Spacer(Modifier.height(24.dp))
     }
 
@@ -236,7 +255,7 @@ fun BladeTab(data: TemperData, go: Go) {
         CelebrateDialog(
             icon = badgeIcon(id), color = if (has) color else U.c.faint, soft = if (has) soft else U.c.surface2,
             eyebrow = stringResource(if (has) R.string.mark_have else R.string.mark_locked),
-            title = badgeTitle(id), text = badgeText(id),
+            title = badgeTitle(id), text = badgeText(id), art = badgeArt(id), dimmed = !has,
         ) { shownBadge = null }
     }
 }

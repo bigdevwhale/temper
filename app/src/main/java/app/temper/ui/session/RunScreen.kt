@@ -70,6 +70,7 @@ import app.temper.ui.stepColor
 import app.temper.ui.stepName
 import app.temper.ui.timeOf
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -103,8 +104,8 @@ fun RunScreen(run: Run, settings: Settings, onLeave: () -> Unit) {
     }
 
     Box(
-        Modifier.fillMaxSize().background(U.c.bg).background(
-            Brush.radialGradient(listOf(color.copy(alpha = if (U.c.dark) 0.30f else 0.20f), Color.Transparent), center = Offset.Unspecified, radius = 1400f),
+        Modifier.fillMaxSize().paper().background(
+            Brush.radialGradient(listOf(color.copy(alpha = if (U.c.dark) 0.20f else 0.16f), Color.Transparent), center = Offset.Unspecified, radius = 1400f),
         ),
     ) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().padding(horizontal = 20.dp)) {

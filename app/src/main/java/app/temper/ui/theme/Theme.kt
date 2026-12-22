@@ -1,7 +1,6 @@
 package app.temper.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
@@ -10,6 +9,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.res.imageResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -20,7 +22,7 @@ import androidx.compose.ui.unit.sp
 import app.temper.R
 import app.temper.data.ThemeMode
 
-/** A smithy: ash and steel by day, coals in a dark forge at night. Ember for heat, ice for cold. */
+/** The gouache box the pictures are painted with: bone paper by day, soot by night. Clay for heat, slate for cold. */
 @Immutable
 data class Palette(
     val bg: Color,
@@ -46,99 +48,100 @@ data class Palette(
 )
 
 val LightPalette = Palette(
-    bg = Color(0xFFF3F0EB),
-    surface = Color(0xFFFFFFFF),
-    surface2 = Color(0xFFF9F7F3),
-    line = Color(0xFFE5DFD7),
-    ink = Color(0xFF1D1A18),
-    muted = Color(0xFF6C635C),
-    faint = Color(0xFFA49A91),
-    accent = Color(0xFFD5521C),
-    accentSoft = Color(0xFFFBE2D4),
-    onAccent = Color(0xFFFFFFFF),
-    ice = Color(0xFF2A7AB6),
-    iceSoft = Color(0xFFDCECF8),
-    steel = Color(0xFF5B6873),
-    steelSoft = Color(0xFFE6EAEE),
-    gold = Color(0xFFB4821A),
-    goldSoft = Color(0xFFF6EACC),
-    sage = Color(0xFF3A8B61),
-    sageSoft = Color(0xFFDDEFE4),
-    danger = Color(0xFFD0412F),
+    bg = Color(0xFFE9DECB),
+    surface = Color(0xFFF5EDDE),
+    surface2 = Color(0xFFEFE5D3),
+    line = Color(0xFFD8C9B1),
+    ink = Color(0xFF2B211B),
+    muted = Color(0xFF65564A),
+    faint = Color(0xFF7E6D5E),
+    accent = Color(0xFFA2482A),
+    accentSoft = Color(0xFFEBCDB8),
+    onAccent = Color(0xFFFBF4E7),
+    ice = Color(0xFF3C6680),
+    iceSoft = Color(0xFFCFDAD9),
+    steel = Color(0xFF5E5C58),
+    steelSoft = Color(0xFFDDD6C8),
+    gold = Color(0xFF85601B),
+    goldSoft = Color(0xFFEAD8AE),
+    sage = Color(0xFF4F6B42),
+    sageSoft = Color(0xFFD6DCC0),
+    danger = Color(0xFFA8351F),
     dark = false,
 )
 
 val DarkPalette = Palette(
-    bg = Color(0xFF110F0E),
-    surface = Color(0xFF1A1715),
-    surface2 = Color(0xFF211D1A),
-    line = Color(0xFF2E2824),
-    ink = Color(0xFFF2EAE2),
-    muted = Color(0xFFB0A398),
-    faint = Color(0xFF786C62),
-    accent = Color(0xFFFF7A3D),
-    accentSoft = Color(0xFF3A2016),
-    onAccent = Color(0xFF1E0F07),
-    ice = Color(0xFF72C4F2),
-    iceSoft = Color(0xFF12283A),
-    steel = Color(0xFFAAB6C0),
-    steelSoft = Color(0xFF242A30),
-    gold = Color(0xFFE8BA5E),
-    goldSoft = Color(0xFF372B14),
-    sage = Color(0xFF7BC99C),
-    sageSoft = Color(0xFF1A3125),
-    danger = Color(0xFFFF6B5C),
+    bg = Color(0xFF1A1310),
+    surface = Color(0xFF261D18),
+    surface2 = Color(0xFF30251F),
+    line = Color(0xFF41332A),
+    ink = Color(0xFFEFE4D2),
+    muted = Color(0xFFB9A995),
+    faint = Color(0xFF8E7E6D),
+    accent = Color(0xFFD07A4F),
+    accentSoft = Color(0xFF46281B),
+    onAccent = Color(0xFF1F120B),
+    ice = Color(0xFF8FB2C6),
+    iceSoft = Color(0xFF25333B),
+    steel = Color(0xFFB3AEA6),
+    steelSoft = Color(0xFF35302B),
+    gold = Color(0xFFD3A757),
+    goldSoft = Color(0xFF40311A),
+    sage = Color(0xFF9BB087),
+    sageSoft = Color(0xFF2D3524),
+    danger = Color(0xFFE07A62),
     dark = true,
 )
 
 /** The oxide colours of tempered steel, from raw iron to grey: one per level. */
 val TemperColors = listOf(
     Color(0xFF8C8F93),
-    Color(0xFFE9DDA4),
-    Color(0xFFD8B256),
-    Color(0xFFAF773A),
-    Color(0xFF834C93),
-    Color(0xFF3553A3),
-    Color(0xFF6BA0D6),
-    Color(0xFF9BA7B1),
+    Color(0xFFDDCB95),
+    Color(0xFFC9A052),
+    Color(0xFFA56F40),
+    Color(0xFF8A5F7E),
+    Color(0xFF56749F),
+    Color(0xFF86A9BF),
+    Color(0xFF9FA5A6),
 )
 
 fun temperColor(level: Int): Color = TemperColors[(level - 1).coerceIn(0, TemperColors.size - 1)]
 
 val LocalPalette = staticCompositionLocalOf { DarkPalette }
 
-val Inter = FontFamily(
-    Font(R.font.inter_light, FontWeight.Light),
-    Font(R.font.inter_regular, FontWeight.Normal),
-    Font(R.font.inter_medium, FontWeight.Medium),
-    Font(R.font.inter_semibold, FontWeight.SemiBold),
+/** A humanist sans for reading; figures are lining, so numbers sit on the line. */
+val Sans = FontFamily(
+    Font(R.font.alegreya_sans_light, FontWeight.Light),
+    Font(R.font.alegreya_sans_regular, FontWeight.Normal),
+    Font(R.font.alegreya_sans_medium, FontWeight.Medium),
+    Font(R.font.alegreya_sans_bold, FontWeight.SemiBold),
 )
 
-/** Stamped, heavy letters for titles and the timer. */
-val Forge = FontFamily(Font(R.font.russo_one, FontWeight.Normal))
+/** A heavy book face for titles and the timer; its figures are all of one width. */
+val Book = FontFamily(Font(R.font.alegreya_extrabold, FontWeight.Normal))
 
 object U {
     val c: Palette @Composable get() = LocalPalette.current
 
-    val RXl = RoundedCornerShape(28.dp)
-    val RLg = RoundedCornerShape(22.dp)
-    val RMd = RoundedCornerShape(16.dp)
-    val RSm = RoundedCornerShape(12.dp)
+    val RXl: Shape = CutShape(12.dp)
+    val RLg: Shape = CutShape(10.dp)
+    val RMd: Shape = CutShape(8.dp)
+    val RSm: Shape = CutShape(6.dp, 1.dp)
 }
 
 object UType {
-    val Display: TextStyle @Composable get() = TextStyle(fontFamily = Forge, fontSize = 30.sp, lineHeight = 36.sp, color = U.c.ink)
-    val Title: TextStyle @Composable get() = TextStyle(fontFamily = Forge, fontSize = 24.sp, lineHeight = 30.sp, color = U.c.ink)
-    val Sub: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontSize = 14.5.sp, lineHeight = 21.sp, color = U.c.muted)
-    val Eyebrow: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 11.sp, letterSpacing = 0.14.em, color = U.c.faint)
-    val Strong: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 16.sp, letterSpacing = (-0.01).em, color = U.c.ink)
-    val Body: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontSize = 15.sp, lineHeight = 22.sp, color = U.c.ink)
-    val Muted: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontSize = 13.sp, lineHeight = 18.sp, color = U.c.muted)
-    val Small: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 12.sp, color = U.c.faint)
-    val Number: TextStyle @Composable get() = TextStyle(fontFamily = Forge, fontSize = 22.sp, color = U.c.ink, fontFeatureSettings = "tnum")
-    val Timer: TextStyle @Composable get() = TextStyle(fontFamily = Forge, fontSize = 64.sp, color = U.c.ink, fontFeatureSettings = "tnum")
-    val Button: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontWeight = FontWeight.SemiBold, fontSize = 15.sp)
-    val Quote: TextStyle @Composable get() = TextStyle(fontFamily = Inter, fontWeight = FontWeight.Light, fontSize = 18.sp, lineHeight = 26.sp, color = U.c.ink)
+    val Display: TextStyle @Composable get() = TextStyle(fontFamily = Book, fontSize = 35.sp, lineHeight = 39.sp, color = U.c.ink)
+    val Title: TextStyle @Composable get() = TextStyle(fontFamily = Book, fontSize = 27.sp, lineHeight = 31.sp, color = U.c.ink)
+    val Sub: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontSize = 16.sp, lineHeight = 21.sp, color = U.c.muted)
+    val Eyebrow: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 13.sp, letterSpacing = 0.06.em, color = U.c.faint)
+    val Strong: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.5.sp, color = U.c.ink)
+    val Body: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontSize = 16.5.sp, lineHeight = 22.sp, color = U.c.ink)
+    val Muted: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontSize = 14.5.sp, lineHeight = 18.sp, color = U.c.muted)
+    val Small: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 13.5.sp, color = U.c.faint)
+    val Number: TextStyle @Composable get() = TextStyle(fontFamily = Book, fontSize = 25.sp, color = U.c.ink)
+    val Timer: TextStyle @Composable get() = TextStyle(fontFamily = Book, fontSize = 76.sp, color = U.c.ink)
+    val Button: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontWeight = FontWeight.SemiBold, fontSize = 17.sp)
+    val Quote: TextStyle @Composable get() = TextStyle(fontFamily = Sans, fontWeight = FontWeight.Light, fontSize = 20.sp, lineHeight = 26.sp, color = U.c.ink)
 }
 
 @Composable
@@ -152,7 +155,7 @@ fun isDark(mode: ThemeMode): Boolean = when (mode) {
 fun TemperTheme(dark: Boolean, content: @Composable () -> Unit) {
     val p = if (dark) DarkPalette else LightPalette
     val scheme = if (dark) darkColorScheme() else lightColorScheme()
-    CompositionLocalProvider(LocalPalette provides p) {
+    CompositionLocalProvider(LocalPalette provides p, LocalWash provides ImageBitmap.imageResource(R.drawable.wash)) {
         MaterialTheme(
             colorScheme = scheme.copy(
                 primary = p.accent,

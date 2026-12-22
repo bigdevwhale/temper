@@ -18,13 +18,20 @@ import androidx.compose.runtime.withFrameMillis
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntSize
+import app.temper.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.lerp
 import app.temper.data.Session
 import app.temper.domain.Glow
@@ -47,10 +54,18 @@ fun layersOf(sessions: List<Session>): List<Layer> = sessions.sortedBy { it.star
     )
 }
 
+/** Width to height of the painted dagger. */
+const val BLADE_RATIO = 4.040f
+
+// Where the steel is in the picture, as fractions of its size: guard to tip, and top to bottom at the guard.
+private const val STEEL_LEFT = 0.349f
+private const val STEEL_TOP = 0.276f
+private const val STEEL_BOTTOM = 0.735f
+
 /**
- * The user's blade: Damascus layers from their sessions, a hamon whose waves grow with the streak,
- * the spine tinted with the temper colour of their level, and a glow that fades when the forge goes cold.
- * [highlight] lights up the newest layer (0..1), for the finish screen.
+ * The user's dagger: a painted one, with what they did laid over its steel. A Damascus fold per session, a hamon
+ * whose waves grow with the streak, the temper colour of their level, and heat that fades to frost when the forge
+ * goes cold. [highlight] lights up the newest layer (0..1), for the finish screen.
  */
 @Composable
 fun Blade(
@@ -62,135 +77,90 @@ fun Blade(
     highlight: Float = 0f,
     animate: Boolean = true,
 ) {
-    val dark = U.c.dark
     val t by if (animate) rememberInfiniteTransition(label = "glow").animateFloat(
         0f, 1f, infiniteRepeatable(tween(2600, easing = LinearEasing), RepeatMode.Reverse), label = "pulse",
     ) else remember { androidx.compose.runtime.mutableFloatStateOf(0.5f) }
     val temper = temperColor(level)
-    val ember = Color(0xFFFF7A3D)
-    Canvas(modifier) { drawBlade(layers, temper, glow, streak, highlight, t, dark, ember) }
+    val dagger = ImageBitmap.imageResource(R.drawable.dagger)
+    val steel = ImageBitmap.imageResource(R.drawable.dagger_steel)
+    Canvas(modifier) {
+        val full = IntSize(size.width.toInt(), size.height.toInt())
+        drawImage(dagger, dstSize = full, filterQuality = FilterQuality.High)
+        // Everything below is trimmed to the steel by its mask.
+        drawContext.canvas.saveLayer(Rect(Offset.Zero, size), Paint())
+        drawSteel(layers, temper, glow, streak, highlight, t)
+        drawImage(steel, dstSize = full, blendMode = BlendMode.DstIn, filterQuality = FilterQuality.High)
+        drawContext.canvas.restore()
+    }
 }
 
-private fun bladePath(w: Float, h: Float): Path = Path().apply {
-    moveTo(w * 0.17f, h * 0.22f)
-    lineTo(w * 0.80f, h * 0.22f)
-    quadraticTo(w * 0.94f, h * 0.24f, w * 0.995f, h * 0.56f)
-    quadraticTo(w * 0.80f, h * 0.86f, w * 0.48f, h * 0.86f)
-    lineTo(w * 0.17f, h * 0.86f)
-    close()
-}
-
-private fun edgePath(w: Float, h: Float): Path = Path().apply {
-    moveTo(w * 0.17f, h * 0.86f)
-    lineTo(w * 0.48f, h * 0.86f)
-    quadraticTo(w * 0.80f, h * 0.86f, w * 0.995f, h * 0.56f)
-}
-
-private fun DrawScope.drawBlade(layers: List<Layer>, temper: Color, glow: Glow, streak: Int, highlight: Float, t: Float, dark: Boolean, ember: Color) {
+private fun DrawScope.drawSteel(layers: List<Layer>, temper: Color, glow: Glow, streak: Int, highlight: Float, t: Float) {
     val w = size.width
     val h = size.height
-    val blade = bladePath(w, h)
-    val edge = edgePath(w, h)
+    val left = w * STEEL_LEFT
+    val long = w - left
+    val top = h * STEEL_TOP
+    val span = h * (STEEL_BOTTOM - STEEL_TOP)
     val heat = when (glow) { Glow.HOT -> 1f; Glow.WARM -> 0.5f; Glow.COOLING -> 0.18f; Glow.COLD -> 0f }
 
-    // Heat haze behind the steel.
-    if (heat > 0f) {
-        for (i in 4 downTo 1) {
-            drawPath(edge, ember.copy(alpha = heat * (0.05f + 0.03f * t) * (5 - i) / 4f), style = Stroke(h * 0.07f * i, cap = StrokeCap.Round))
+    // Damascus: one wavy fold per session, cold ones dark, hot ones bright. They narrow with the blade toward the tip.
+    val n = layers.size.coerceAtLeast(10)
+    layers.forEachIndexed { k, layer ->
+        val rnd = Random(layer.seed)
+        val y0 = (k + 0.5f) / n - 0.5f
+        val amp = (1.2f + rnd.nextFloat() * 1.6f) / n
+        val f1 = 1.5f + rnd.nextFloat() * 1.5f
+        val f2 = 4f + rnd.nextFloat() * 3f
+        val p1 = rnd.nextFloat() * 6.28f
+        val p2 = rnd.nextFloat() * 6.28f
+        val path = Path()
+        for (i in 0..60) {
+            val u = i / 60f
+            val y = y0 + amp * (sin(u * f1 * PI.toFloat() + p1 + k * 0.35f) * 0.8f + sin(u * f2 * PI.toFloat() + p2) * 0.25f)
+            val x = left + long * u
+            val py = top + span * (0.5f + y * (1f - 0.75f * u * u))
+            if (i == 0) path.moveTo(x, py) else path.lineTo(x, py)
         }
+        val newest = k == layers.lastIndex && highlight > 0f
+        val color = when {
+            newest -> lerp(if (layer.cold) Color(0xFFA9C6D8) else Color(0xFFE3B486), Color.White, 0.3f * t).copy(alpha = 0.55f + 0.45f * highlight)
+            layer.cold -> Color(0xFF26303A).copy(alpha = 0.34f)
+            else -> Color(0xFFEDE6DB).copy(alpha = 0.34f)
+        }
+        drawPath(path, color, style = Stroke(span / n * (0.45f + 0.5f * layer.weight) * if (newest) 1.8f else 1f, cap = StrokeCap.Round))
     }
 
-    // Handle: wrapped grip, a pommel and a guard.
-    val gripTop = h * 0.36f
-    val gripBottom = h * 0.74f
-    drawRoundRect(
-        Brush.verticalGradient(listOf(Color(0xFF3B2A20), Color(0xFF241812)), gripTop, gripBottom),
-        Offset(w * 0.015f, gripTop), Size(w * 0.14f, gripBottom - gripTop),
-        androidx.compose.ui.geometry.CornerRadius(h * 0.06f),
-    )
-    for (i in 0 until 6) {
-        val x = w * (0.03f + i * 0.022f)
-        drawLine(Color(0xFF5A4232), Offset(x, gripTop), Offset(x + w * 0.012f, gripBottom), strokeWidth = h * 0.025f)
-    }
-    drawRoundRect(
-        Brush.verticalGradient(listOf(Color(0xFFB9B4AC), Color(0xFF6B655E))),
-        Offset(w * 0.152f, h * 0.14f), Size(w * 0.03f, h * 0.8f),
-        androidx.compose.ui.geometry.CornerRadius(w * 0.01f),
-    )
+    // Temper colour, like oxide on the steel: the painting stays visible through it.
+    drawRect(Brush.verticalGradient(listOf(temper.copy(alpha = 0.42f), temper.copy(alpha = 0.18f)), top, top + span), Offset(left, 0f), Size(long, h))
 
-    clipPath(blade) {
-        // Base steel: bright along the spine, darker toward the edge.
-        val steelTop = if (dark) Color(0xFFC9CED3) else Color(0xFFB9C0C6)
-        val steelBottom = if (dark) Color(0xFF7E868D) else Color(0xFF8C949B)
-        drawRect(Brush.verticalGradient(listOf(steelTop, steelBottom), h * 0.2f, h * 0.86f))
-
-        // Damascus: one wavy band per session, cold ones dark, hot ones bright.
-        val n = (layers.size + 4).coerceAtLeast(10)
-        val top = h * 0.22f
-        val span = h * 0.64f
-        val all = List(n - layers.size) { Layer(it % 2 == 0, 0.5f, it * 7919) } + layers
-        all.forEachIndexed { k, layer ->
-            val rnd = Random(layer.seed)
-            val y0 = top + span * (k + 0.5f) / n
-            val amp = span / n * (1.2f + rnd.nextFloat() * 1.6f) * if (layer.cold) 1.4f else 1f
-            val f1 = 1.5f + rnd.nextFloat() * 1.5f
-            val f2 = 4f + rnd.nextFloat() * 3f
-            val p1 = rnd.nextFloat() * 6.28f
-            val p2 = rnd.nextFloat() * 6.28f
-            val path = Path()
-            val steps = 60
-            for (i in 0..steps) {
-                val x = w * (0.16f + 0.86f * i / steps)
-                val u = i / steps.toFloat()
-                // Waves grow toward the tip, where a real billet is drawn out most.
-                val y = y0 + amp * (0.5f + u) * (sin(u * f1 * PI.toFloat() + p1 + k * 0.35f) * 0.8f + sin(u * f2 * PI.toFloat() + p2) * 0.25f)
-                if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-            }
-            val newest = k == all.lastIndex && highlight > 0f
-            val color = when {
-                newest -> lerp(if (layer.cold) Color(0xFF8FD3FF) else Color(0xFFFFC27A), Color.White, 0.3f * t).copy(alpha = 0.55f + 0.45f * highlight)
-                layer.cold -> Color(0xFF2E3A46).copy(alpha = 0.5f)
-                else -> Color(0xFFF3F5F7).copy(alpha = 0.45f)
-            }
-            drawPath(path, color, style = Stroke(span / n * (0.55f + 0.6f * layer.weight) * if (newest) 1.6f else 1f, cap = StrokeCap.Round))
-        }
-
-        // Temper colour washes in from the spine.
-        drawRect(Brush.verticalGradient(listOf(temper.copy(alpha = 0.62f), temper.copy(alpha = 0.18f), Color.Transparent), h * 0.2f, h * 0.6f))
-
-        // Hamon: the hardened edge, its waves deeper with a longer streak.
-        val hamonAmp = h * (0.012f + 0.006f * streak.coerceAtMost(12))
+    // Hamon: the hardened edge, its waves deeper with a longer streak.
+    if (streak > 0) {
+        val rise = span * (0.015f + 0.008f * streak.coerceAtMost(12))
         val hamon = Path()
-        val hy = h * 0.70f
         for (i in 0..80) {
             val u = i / 80f
-            val x = w * (0.16f + 0.86f * u)
-            val y = hy + u * h * 0.0f + hamonAmp * sin(u * 26f + 1.3f) * (0.6f + 0.4f * sin(u * 7f))
-            if (i == 0) hamon.moveTo(x, y) else hamon.lineTo(x, y)
+            val y = top + span * (0.80f - 0.27f * u * u) + rise * sin(u * 26f + 1.3f) * (0.6f + 0.4f * sin(u * 7f)) * (1f - u)
+            if (i == 0) hamon.moveTo(left, y) else hamon.lineTo(left + long * u, y)
         }
-        val frost = Path().apply { addPath(hamon); lineTo(w, h); lineTo(0f, h); close() }
-        drawPath(frost, Color.White.copy(alpha = 0.26f))
-        drawPath(hamon, Color.White.copy(alpha = 0.55f), style = Stroke(h * 0.012f))
-
-        // Heat colours from the tip while the forge is hot.
-        if (heat > 0f) {
-            drawRect(
-                Brush.horizontalGradient(listOf(Color.Transparent, ember.copy(alpha = 0.10f * heat), ember.copy(alpha = (0.45f + 0.15f * t) * heat), Color(0xFFFFD27A).copy(alpha = 0.5f * heat)), w * 0.4f, w),
-            )
-        }
-        // A cold blade gathers frost.
-        if (glow == Glow.COLD || glow == Glow.COOLING) {
-            val rnd = Random(3)
-            val a = if (glow == Glow.COLD) 0.7f else 0.3f
-            repeat(70) {
-                drawCircle(Color.White.copy(alpha = a * rnd.nextFloat()), h * 0.006f + rnd.nextFloat() * h * 0.008f, Offset(w * (0.17f + rnd.nextFloat() * 0.8f), h * (0.22f + rnd.nextFloat() * 0.64f)))
-            }
-        }
-        // Spine highlight.
-        drawLine(Color.White.copy(alpha = 0.7f), Offset(w * 0.17f, h * 0.225f), Offset(w * 0.8f, h * 0.225f), strokeWidth = h * 0.012f)
+        val edge = Path().apply { addPath(hamon); lineTo(w, h); lineTo(left, h); close() }
+        drawPath(edge, Color(0xFFF2EAE2).copy(alpha = 0.22f))
     }
-    drawPath(edge, Color.White.copy(alpha = 0.8f), style = Stroke(h * 0.012f))
-    drawPath(blade, Color.Black.copy(alpha = 0.35f), style = Stroke(h * 0.008f))
+
+    // Heat gathers toward the tip while the forge is hot.
+    if (heat > 0f) drawRect(
+        Brush.horizontalGradient(
+            listOf(Color.Transparent, Color(0xFFB5512B).copy(alpha = (0.50f + 0.10f * t) * heat), Color(0xFFD08A4A).copy(alpha = 0.65f * heat)),
+            left + long * 0.35f, w,
+        ),
+    )
+    // A cold blade gathers frost.
+    if (glow == Glow.COLD || glow == Glow.COOLING) {
+        val rnd = Random(3)
+        val a = if (glow == Glow.COLD) 0.6f else 0.3f
+        repeat(90) {
+            drawCircle(Color(0xFFEAF0F3).copy(alpha = a * rnd.nextFloat()), span * (0.012f + rnd.nextFloat() * 0.02f), Offset(left + long * rnd.nextFloat(), top + span * rnd.nextFloat()))
+        }
+    }
 }
 
 /** Embers rising, for a moment worth marking. */

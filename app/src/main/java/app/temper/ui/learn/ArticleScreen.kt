@@ -22,43 +22,46 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.temper.R
 import app.temper.ui.Go
-import app.temper.ui.components.IconDisc
+import app.temper.ui.articleArt
+import app.temper.ui.components.Banner
+import app.temper.ui.components.OnArt
+import app.temper.ui.components.OnArtMuted
 import app.temper.ui.components.SectionTitle
 import app.temper.ui.components.TopBar
 import app.temper.ui.topicColor
-import app.temper.ui.topicIcon
 import app.temper.ui.content
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 
 @Composable
 fun ArticleScreen(id: String, go: Go) {
     val text = content()
     val a = text.article(id) ?: return
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         TopBar("", { go.back() })
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 22.dp).navigationBarsPadding().padding(bottom = 32.dp)) {
-            topicColor(a.topic).let { (col, soft) -> IconDisc(topicIcon(a.topic), 52.dp, col, soft) }
+            Banner(articleArt(a.id), Modifier.fillMaxWidth(), minHeight = 200.dp) {
+                Text(stringResource(R.string.min_read, a.minutes), style = UType.Small.copy(color = OnArtMuted))
+                Spacer(Modifier.height(4.dp))
+                Text(a.title, style = UType.Display.copy(fontSize = 30.sp, lineHeight = 33.sp, color = OnArt))
+            }
             Spacer(Modifier.height(14.dp))
-            Text(a.title, style = UType.Display.copy(fontSize = 25.sp, lineHeight = 31.sp))
-            Spacer(Modifier.height(8.dp))
-            Text(a.lead, style = UType.Sub.copy(fontSize = 16.sp, lineHeight = 23.sp))
-            Spacer(Modifier.height(4.dp))
-            Text(stringResource(R.string.min_read, a.minutes), style = UType.Small)
+            Text(a.lead, style = UType.Sub.copy(fontSize = 18.sp, lineHeight = 24.sp))
             Spacer(Modifier.height(10.dp))
             a.blocks.forEach { b ->
                 when {
-                    b.startsWith("## ") -> Text(b.removePrefix("## "), style = UType.Strong.copy(fontSize = 18.sp), modifier = Modifier.padding(top = 18.dp, bottom = 2.dp))
+                    b.startsWith("## ") -> Text(b.removePrefix("## "), style = UType.Title.copy(fontSize = 22.sp), modifier = Modifier.padding(top = 18.dp, bottom = 2.dp))
                     b.startsWith("• ") -> Row(Modifier.padding(top = 6.dp, start = 4.dp)) {
                         Text("•", style = UType.Body.copy(color = topicColor(a.topic).first))
                         Spacer(Modifier.width(10.dp))
                         Text(b.removePrefix("• "), style = UType.Body)
                     }
                     b.startsWith("> ") -> Text(
-                        b.removePrefix("> "), style = UType.Quote.copy(fontSize = 17.sp, lineHeight = 25.sp),
+                        b.removePrefix("> "), style = UType.Quote.copy(fontSize = 19.sp, lineHeight = 26.sp),
                         modifier = Modifier.padding(top = 14.dp).fillMaxWidth().clip(U.RMd).background(topicColor(a.topic).second).padding(16.dp),
                     )
-                    else -> Text(b, style = UType.Body.copy(fontSize = 16.sp, lineHeight = 25.sp), modifier = Modifier.padding(top = 10.dp))
+                    else -> Text(b, style = UType.Body.copy(fontSize = 17.5.sp, lineHeight = 25.sp), modifier = Modifier.padding(top = 10.dp))
                 }
             }
             val i = text.articles.indexOf(a)

@@ -47,6 +47,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -54,6 +55,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.annotation.DrawableRes
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
@@ -64,8 +67,10 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import app.temper.R
-import app.temper.ui.theme.Inter
+import app.temper.ui.theme.CutShape
+import app.temper.ui.theme.Sans
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import kotlinx.coroutines.delay
 
@@ -75,8 +80,7 @@ fun UCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding:
         modifier
             .fillMaxWidth()
             .clip(U.RMd)
-            .background(U.c.surface)
-            .border(1.dp, U.c.line, U.RMd)
+            .paper(U.c.surface)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         content = content,
@@ -85,7 +89,7 @@ fun UCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, padding:
 
 @Composable
 fun SectionTitle(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = UType.Eyebrow, modifier = modifier.padding(start = 4.dp, top = 22.dp, bottom = 10.dp))
+    Text(text, style = UType.Title.copy(fontSize = 21.sp, lineHeight = 25.sp), modifier = modifier.padding(start = 2.dp, top = 24.dp, bottom = 10.dp))
 }
 
 @Composable
@@ -136,7 +140,7 @@ fun Chip(text: String, selected: Boolean, onClick: () -> Unit, color: Color = U.
     FilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(text, fontFamily = Inter, fontWeight = FontWeight.Medium, fontSize = 14.sp) },
+        label = { Text(text, fontFamily = Sans, fontWeight = FontWeight.Medium, fontSize = 15.5.sp) },
         shape = U.RSm,
         colors = FilterChipDefaults.filterChipColors(
             containerColor = U.c.surface,
@@ -176,19 +180,27 @@ fun <T> Segmented(options: List<T>, selected: T, label: @Composable (T) -> Strin
                     .clickable { onSelect(o) },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(label(o), style = UType.Button.copy(fontSize = 14.sp), color = if (on) U.c.accent else U.c.muted)
+                Text(label(o), style = UType.Button.copy(fontSize = 16.sp), color = if (on) U.c.accent else U.c.muted)
             }
         }
     }
 }
 
-private val RoundedSm = androidx.compose.foundation.shape.RoundedCornerShape(9.dp)
+private val RoundedSm = CutShape(5.dp, 1.dp)
 
 /** A glyph on a soft disc. */
 @Composable
 fun IconDisc(icon: ImageVector, size: Dp = 44.dp, color: Color = U.c.accent, soft: Color = U.c.accentSoft) {
     Box(Modifier.size(size).clip(CircleShape).background(soft), contentAlignment = Alignment.Center) {
         Icon(icon, null, Modifier.size(size * 0.5f), tint = color)
+    }
+}
+
+/** A brush-painted glyph on a soft disc. */
+@Composable
+fun IconDisc(@DrawableRes glyph: Int, size: Dp = 44.dp, color: Color = U.c.accent, soft: Color = U.c.accentSoft) {
+    Box(Modifier.size(size).clip(CircleShape).background(soft), contentAlignment = Alignment.Center) {
+        Icon(painterResource(glyph), null, Modifier.size(size * 0.62f), tint = color)
     }
 }
 
@@ -248,14 +260,16 @@ fun ProgressRing(fraction: Float, modifier: Modifier = Modifier, stroke: Dp = 12
 fun Bar(fraction: Float, modifier: Modifier = Modifier, color: Color = U.c.accent, track: Color = U.c.accentSoft) {
     LinearProgressIndicator(
         progress = { fraction.coerceIn(0f, 1f) },
-        modifier = modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+        modifier = modifier.fillMaxWidth().height(9.dp).clip(BrushStroke),
         color = color,
         trackColor = track,
-        strokeCap = StrokeCap.Round,
+        strokeCap = StrokeCap.Butt,
         gapSize = 0.dp,
         drawStopIndicator = {},
     )
 }
+
+private val BrushStroke = CutShape(3.dp, 1.5.dp)
 
 /** Wall clock that ticks every [stepMs] while the screen is visible. */
 @Composable
@@ -328,14 +342,14 @@ fun TimeDialog(minutes: Int, onDismiss: () -> Unit, onPicked: (Int) -> Unit) {
 
 /** A moment worth marking: a badge, a level, a finished challenge. */
 @Composable
-fun CelebrateDialog(icon: ImageVector, color: Color, soft: Color, eyebrow: String, title: String, text: String, onDismiss: () -> Unit) {
+fun CelebrateDialog(icon: ImageVector, color: Color, soft: Color, eyebrow: String, title: String, text: String, art: Int? = null, dimmed: Boolean = false, onDismiss: () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Box(Modifier.fillMaxWidth()) {
             Column(
-                Modifier.fillMaxWidth().clip(U.RLg).background(U.c.bg).padding(24.dp),
+                Modifier.fillMaxWidth().clip(U.RLg).paper().padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                IconDisc(icon, 84.dp, color, soft)
+                if (art != null) ArtIcon(art, 132.dp, Modifier.alpha(if (dimmed) 0.35f else 1f)) else IconDisc(icon, 84.dp, color, soft)
                 Spacer(Modifier.height(18.dp))
                 Text(eyebrow.uppercase(), style = UType.Eyebrow.copy(color = color))
                 Spacer(Modifier.height(6.dp))

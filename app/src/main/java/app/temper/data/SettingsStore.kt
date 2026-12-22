@@ -57,6 +57,8 @@ data class Settings(
     val trialsDone: Set<String> = emptySet(),
     val seenBadges: Set<String> = emptySet(),
     val levelSeen: Int = 1,
+    /** First-visit hints already dismissed; "tour" is the walk around the forge. */
+    val seenHints: Set<String> = emptySet(),
 )
 
 class SettingsStore(context: Context) {
@@ -90,6 +92,7 @@ class SettingsStore(context: Context) {
         trialsDone = this[TRIALS_DONE] ?: emptySet(),
         seenBadges = this[SEEN_BADGES] ?: emptySet(),
         levelSeen = this[LEVEL_SEEN] ?: 1,
+        seenHints = this[SEEN_HINTS] ?: emptySet(),
     )
 
     suspend fun now(): Settings = settings.first()
@@ -122,6 +125,7 @@ class SettingsStore(context: Context) {
             it[TRIALS_DONE] = s.trialsDone
             it[SEEN_BADGES] = s.seenBadges
             it[LEVEL_SEEN] = s.levelSeen
+            it[SEEN_HINTS] = s.seenHints
         }
     }
 
@@ -151,5 +155,6 @@ class SettingsStore(context: Context) {
         val TRIALS_DONE = stringSetPreferencesKey("trials_done")
         val SEEN_BADGES = stringSetPreferencesKey("seen_badges")
         val LEVEL_SEEN = intPreferencesKey("level_seen")
+        val SEEN_HINTS = stringSetPreferencesKey("seen_hints")
     }
 }

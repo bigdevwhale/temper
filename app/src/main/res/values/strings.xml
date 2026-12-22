@@ -113,11 +113,8 @@
     <string name="forge_week">This week</string>
     <string name="forge_trial">Trial</string>
     <string name="forge_tip">From the smith</string>
-    <string name="forge_today_empty">Nothing yet today. Even 15 seconds of cold at the end of a shower counts.</string>
-    <string name="forge_today_empty_streak">Nothing yet today. Your chain: %s.</string>
     <string name="norm_cold">Cold</string>
     <string name="norm_heat">Heat</string>
-    <string name="norm_note">A week is full when every goal is reached.</string>
     <string name="norm_weeks">%d full weeks in a row</string>
     <string name="glow_hot">The blade glows</string>
     <string name="glow_warm">Still warm</string>
@@ -350,7 +347,6 @@
 
     <!-- Learn -->
     <string name="learn_sub">How cold and heat work, how to start, and how to stay safe.</string>
-    <string name="articles">Articles</string>
     <string name="safety_title">Safety first</string>
     <string name="safety_sub">When not to, and the signs to stop at once</string>
     <string name="topic_all">All</string>
@@ -451,4 +447,33 @@
     <string name="community_follow_sub">the bot writes when a version is out</string>
     <string name="community_chat">StillCraft chat</string>
     <string name="community_chat_sub">all the apps and people</string>
+
+    <!-- First visit, art and groups -->
+    <string name="goal_of">of %d min</string>
+    <string name="first_layer">Forge your first layer</string>
+    <string name="first_layer_sub">15 seconds of cold at the end of a normal shower is enough. Tap to begin.</string>
+    <string name="blade_days">Days</string>
+    <string name="blade_marks">Marks</string>
+    <string name="setup_cold_sub">A short cold, a calm breath out</string>
+    <string name="setup_contrast_sub">Hot and cold, by voice</string>
+    <string name="setup_sauna_sub">Heat, a plunge and rest, in rounds</string>
+    <string name="set_look">Look and language</string>
+    <string name="set_look_sub">Degrees, theme, language</string>
+    <string name="backup_sub">Move your data or keep a copy</string>
+    <string name="help">Help</string>
+    <string name="help_sub">Hints and running in the background</string>
+    <string name="autostart_open">Open phone settings</string>
+    <string name="hints_again">Show the hints again</string>
+    <string name="hints_again_done">The hints are back. Open the forge.</string>
+    <string name="hint_got_it">Got it</string>
+    <string name="hint_blade">Every session adds a layer: cold ones dark, hot ones bright. The longer your chain of days, the higher the wave along the edge.</string>
+    <string name="tour_skip">Skip</string>
+    <string name="tour_blade">This is your blade</string>
+    <string name="tour_blade_t">Every session folds a layer into it. Practise and it glows; leave it and it gathers frost.</string>
+    <string name="tour_start">Start here</string>
+    <string name="tour_start_t">Pick cold, contrast or the sauna. From there the app leads you step by step, with a voice and tones.</string>
+    <string name="tour_week">Your weekly goal</string>
+    <string name="tour_week_t">The rings fill with minutes of cold and heat. You can change the goal in the Me tab.</string>
+    <string name="tour_tabs">The rest is close by</string>
+    <string name="tour_tabs_t">Blade keeps your history and marks, Learn has short articles, Me has settings and the reminder.</string>
 </resources>

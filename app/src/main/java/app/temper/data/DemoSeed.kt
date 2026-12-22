@@ -61,6 +61,7 @@ object DemoSeed {
                 trial = "first_ice", trialStart = today.minusDays(19).toEpochDay(),
                 seenBadges = app.temper.domain.Badges.all.toSet(),
                 levelSeen = 8,
+                seenHints = setOf("tour", "cold", "contrast", "sauna", "blade"),
             )
         }
     }

@@ -119,11 +119,8 @@
     <string name="forge_week">Эта неделя</string>
     <string name="forge_trial">Испытание</string>
     <string name="forge_tip">Совет кузнеца</string>
-    <string name="forge_today_empty">Сегодня пока пусто. Даже 15 секунд холода в конце душа считаются.</string>
-    <string name="forge_today_empty_streak">Сегодня пока пусто. Ваша цепь: %s.</string>
     <string name="norm_cold">Холод</string>
     <string name="norm_heat">Жар</string>
-    <string name="norm_note">Неделя полная, когда выполнены все цели.</string>
     <string name="norm_weeks">Полных недель подряд: %d</string>
     <string name="glow_hot">Клинок раскалён</string>
     <string name="glow_warm">Ещё тёплый</string>
@@ -356,7 +353,6 @@
 
     <!-- Learn -->
     <string name="learn_sub">Как работают холод и жар, с чего начать и как не навредить себе.</string>
-    <string name="articles">Статьи</string>
     <string name="safety_title">Сначала безопасность</string>
     <string name="safety_sub">Когда нельзя и когда сразу остановиться</string>
     <string name="topic_all">Все</string>
@@ -457,4 +453,33 @@
     <string name="community_follow_sub">бот напишет, когда выйдет версия</string>
     <string name="community_chat">Чат StillCraft</string>
     <string name="community_chat_sub">все приложения и люди</string>
+
+    <!-- First visit, art and groups -->
+    <string name="goal_of">из %d мин</string>
+    <string name="first_layer">Выкуйте первый слой</string>
+    <string name="first_layer_sub">Хватит 15 секунд холода в конце обычного душа. Нажмите, чтобы начать.</string>
+    <string name="blade_days">Дни</string>
+    <string name="blade_marks">Клейма</string>
+    <string name="setup_cold_sub">Короткий холод, спокойный выдох</string>
+    <string name="setup_contrast_sub">Горячо и холодно, по голосу</string>
+    <string name="setup_sauna_sub">Жар, купель и отдых по кругу</string>
+    <string name="set_look">Вид и язык</string>
+    <string name="set_look_sub">Градусы, тема, язык</string>
+    <string name="backup_sub">Перенести данные или сохранить копию</string>
+    <string name="help">Помощь</string>
+    <string name="help_sub">Подсказки и работа в фоне</string>
+    <string name="autostart_open">Открыть настройки телефона</string>
+    <string name="hints_again">Показать подсказки снова</string>
+    <string name="hints_again_done">Подсказки вернулись. Откройте Кузницу.</string>
+    <string name="hint_got_it">Понятно</string>
+    <string name="hint_blade">Каждая сессия добавляет слой: холод — тёмный, жар — светлый. Чем длиннее цепь дней, тем выше волна у лезвия.</string>
+    <string name="tour_skip">Пропустить</string>
+    <string name="tour_blade">Это ваш клинок</string>
+    <string name="tour_blade_t">Каждая сессия вковывает в него слой. Занимаетесь — он раскалён, забросите — покроется инеем.</string>
+    <string name="tour_start">Начните здесь</string>
+    <string name="tour_start_t">Выберите холод, контраст или сауну. Дальше приложение само ведёт по шагам, голосом и сигналами.</string>
+    <string name="tour_week">Цель на неделю</string>
+    <string name="tour_week_t">Кольца наполняются минутами холода и жара. Цель можно поменять на вкладке «Я».</string>
+    <string name="tour_tabs">Остальное рядом</string>
+    <string name="tour_tabs_t">Клинок хранит историю и клейма, в Знаниях короткие статьи, на вкладке «Я» настройки и напоминание.</string>
 </resources>

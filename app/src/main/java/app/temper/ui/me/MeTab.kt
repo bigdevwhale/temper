@@ -8,7 +8,6 @@ import android.provider.Settings as AndroidSettings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -25,6 +24,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.TipsAndUpdates
 import androidx.compose.material.icons.rounded.RecordVoiceOver
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
@@ -59,6 +59,7 @@ import app.temper.ui.TemperData
 import app.temper.ui.components.Chip
 import app.temper.ui.components.CommunityLinks
 import app.temper.ui.components.ConfirmDialog
+import app.temper.ui.components.ExpandCard
 import app.temper.ui.components.InfoRow
 import app.temper.ui.components.SectionTitle
 import app.temper.ui.components.SoftButton
@@ -71,6 +72,7 @@ import app.temper.ui.kindColor
 import app.temper.ui.kindName
 import app.temper.ui.locale
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -94,7 +96,7 @@ fun MeTab(data: TemperData, go: Go) {
 /** Separate screen with the same settings, for links from elsewhere. */
 @Composable
 fun SettingsScreen(settings: Settings, onBack: () -> Unit) {
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         TopBar(stringResource(R.string.settings), onBack)
         Column(Modifier.verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding().padding(bottom = 24.dp)) {
             SettingsBody(settings, null)
@@ -191,96 +193,112 @@ private fun SettingsBody(settings: Settings, go: Go?) {
     SectionTitle(stringResource(R.string.set_name))
     UTextField(name, { name = it.take(30) }, placeholder = stringResource(R.string.ob_name_hint))
 
-    SectionTitle(stringResource(R.string.set_norm))
-    UCard {
-        Text(stringResource(R.string.norm_cold), style = UType.Strong.copy(color = U.c.ice))
-        Spacer(Modifier.height(6.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(0, 5, 11, 20, 30).forEach { n -> Chip(if (n == 0) stringResource(R.string.off) else stringResource(R.string.min_short, n), settings.coldGoal == n, { update { it.copy(coldGoal = n) } }, U.c.ice) }
+    SectionTitle(stringResource(R.string.settings))
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val goals = listOfNotNull(
+            if (settings.coldGoal > 0) stringResource(R.string.norm_cold) + " " + stringResource(R.string.min_short, settings.coldGoal) else null,
+            if (settings.heatGoal > 0) stringResource(R.string.norm_heat) + " " + stringResource(R.string.min_short, settings.heatGoal) else null,
+        )
+        ExpandCard(R.drawable.glyph_flag, stringResource(R.string.set_norm), goals.joinToString(" · ").ifEmpty { stringResource(R.string.off) }) {
+            Text(stringResource(R.string.norm_cold), style = UType.Strong.copy(color = U.c.ice))
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 5, 11, 20, 30).forEach { n -> Chip(if (n == 0) stringResource(R.string.off) else stringResource(R.string.min_short, n), settings.coldGoal == n, { update { it.copy(coldGoal = n) } }, U.c.ice) }
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(stringResource(R.string.norm_heat), style = UType.Strong.copy(color = U.c.accent))
+            Spacer(Modifier.height(6.dp))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 30, 57, 90, 120).forEach { n -> Chip(if (n == 0) stringResource(R.string.off) else stringResource(R.string.min_short, n), settings.heatGoal == n, { update { it.copy(heatGoal = n) } }, U.c.accent) }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(stringResource(R.string.set_norm_note), style = UType.Small.copy(color = U.c.muted))
+            go?.let {
+                TextButton(onClick = { it.article("soberg") }) { Text(stringResource(R.string.set_norm_why), color = U.c.accent, style = UType.Button) }
+            }
         }
-        Spacer(Modifier.height(12.dp))
-        Text(stringResource(R.string.norm_heat), style = UType.Strong.copy(color = U.c.accent))
-        Spacer(Modifier.height(6.dp))
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(0, 30, 57, 90, 120).forEach { n -> Chip(if (n == 0) stringResource(R.string.off) else stringResource(R.string.min_short, n), settings.heatGoal == n, { update { it.copy(heatGoal = n) } }, U.c.accent) }
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(stringResource(R.string.set_norm_note), style = UType.Small.copy(color = U.c.muted))
-        go?.let {
-            TextButton(onClick = { it.article("soberg") }) { Text(stringResource(R.string.set_norm_why), color = U.c.accent, style = UType.Button) }
-        }
-    }
 
-    SectionTitle(stringResource(R.string.set_session))
-    UCard {
-        SwitchRow(stringResource(R.string.set_voice), stringResource(R.string.set_voice_sub), settings.voice, { v -> update { it.copy(voice = v) } })
-        SwitchRow(stringResource(R.string.set_tones), stringResource(R.string.set_tones_sub), settings.tones, { v -> update { it.copy(tones = v) } })
-        SwitchRow(stringResource(R.string.set_vibrate), null, settings.vibrate, { v -> update { it.copy(vibrate = v) } })
-        SwitchRow(stringResource(R.string.set_fear), stringResource(R.string.set_fear_sub), settings.askFear, { v -> update { it.copy(askFear = v) } })
-        Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SoftButton(stringResource(R.string.set_test), {
-                container.scope.launch {
-                    Sound.play(Sound.Cue.ANVIL); delay(1200); Sound.play(Sound.Cue.HISS); delay(1300)
-                    withContext(Dispatchers.Main) { voice.say(testLine) }
-                }
-            }, Modifier.weight(1f), icon = Icons.Rounded.RecordVoiceOver)
+        val cues = listOfNotNull(
+            if (settings.voice) stringResource(R.string.set_voice) else null,
+            if (settings.tones) stringResource(R.string.set_tones) else null,
+            if (settings.vibrate) stringResource(R.string.set_vibrate) else null,
+        )
+        ExpandCard(R.drawable.glyph_voice, stringResource(R.string.set_session), cues.joinToString(" · ").ifEmpty { stringResource(R.string.off) }, color = U.c.ice, soft = U.c.iceSoft) {
+            SwitchRow(stringResource(R.string.set_voice), stringResource(R.string.set_voice_sub), settings.voice, { v -> update { it.copy(voice = v) } })
+            SwitchRow(stringResource(R.string.set_tones), stringResource(R.string.set_tones_sub), settings.tones, { v -> update { it.copy(tones = v) } })
+            SwitchRow(stringResource(R.string.set_vibrate), null, settings.vibrate, { v -> update { it.copy(vibrate = v) } })
+            SwitchRow(stringResource(R.string.set_fear), stringResource(R.string.set_fear_sub), settings.askFear, { v -> update { it.copy(askFear = v) } })
+            Spacer(Modifier.height(6.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SoftButton(stringResource(R.string.set_test), {
+                    container.scope.launch {
+                        Sound.play(Sound.Cue.ANVIL); delay(1200); Sound.play(Sound.Cue.HISS); delay(1300)
+                        withContext(Dispatchers.Main) { voice.say(testLine) }
+                    }
+                }, Modifier.weight(1f), icon = Icons.Rounded.RecordVoiceOver)
+            }
+            Spacer(Modifier.height(6.dp))
+            Text(stringResource(R.string.set_voice_note), style = UType.Small.copy(color = U.c.muted))
         }
-        Spacer(Modifier.height(6.dp))
-        Text(stringResource(R.string.set_voice_note), style = UType.Small.copy(color = U.c.muted))
-    }
 
-    SectionTitle(stringResource(R.string.set_remind))
-    UCard {
         val t = settings.remindAt
-        InfoRow(
-            Icons.Rounded.Notifications, stringResource(R.string.set_remind_daily),
-            if (t < 0) stringResource(R.string.off) else DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(l).format(LocalTime.of(t / 60, t % 60)),
-        ) { pickTime = true }
-        if (t >= 0) TextButton(onClick = { update { it.copy(remindAt = -1) } }) { Text(stringResource(R.string.set_remind_off), color = U.c.muted, style = UType.Button) }
-        Text(stringResource(R.string.set_remind_note), style = UType.Small.copy(color = U.c.muted))
-    }
-    Spacer(Modifier.height(10.dp))
-    UCard(onClick = {
-        context.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
-    }) {
-        Text(stringResource(R.string.autostart_title), style = UType.Strong)
-        Spacer(Modifier.height(2.dp))
-        Text(stringResource(R.string.autostart_text), style = UType.Muted)
-    }
+        val remind = if (t < 0) stringResource(R.string.off) else DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(l).format(LocalTime.of(t / 60, t % 60))
+        ExpandCard(R.drawable.glyph_bell, stringResource(R.string.set_remind), remind, color = U.c.gold, soft = U.c.goldSoft) {
+            InfoRow(Icons.Rounded.Notifications, stringResource(R.string.set_remind_daily), remind) { pickTime = true }
+            if (t >= 0) TextButton(onClick = { update { it.copy(remindAt = -1) } }) { Text(stringResource(R.string.set_remind_off), color = U.c.muted, style = UType.Button) }
+            Text(stringResource(R.string.set_remind_note), style = UType.Small.copy(color = U.c.muted))
+        }
 
-    SectionTitle(stringResource(R.string.set_units))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip("°C", settings.unit == TempUnit.C, { update { it.copy(unit = TempUnit.C) } })
-        Chip("°F", settings.unit == TempUnit.F, { update { it.copy(unit = TempUnit.F) } })
-    }
-
-    SectionTitle(stringResource(R.string.set_appearance))
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(stringResource(R.string.theme_system), settings.theme == ThemeMode.SYSTEM, { update { it.copy(theme = ThemeMode.SYSTEM) } })
-        Chip(stringResource(R.string.theme_light), settings.theme == ThemeMode.LIGHT, { update { it.copy(theme = ThemeMode.LIGHT) } })
-        Chip(stringResource(R.string.theme_dark), settings.theme == ThemeMode.DARK, { update { it.copy(theme = ThemeMode.DARK) } })
-    }
-
-    SectionTitle(stringResource(R.string.language))
-    val current = Language.current()
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Chip(stringResource(R.string.lang_system), current == Language.SYSTEM, { Language.set(Language.SYSTEM) })
-        Chip("English", current == Language.EN, { Language.set(Language.EN) })
-        Chip("Русский", current == Language.RU, { Language.set(Language.RU) })
-    }
-
-    SectionTitle(stringResource(R.string.backup))
-    UCard {
-        Text(stringResource(R.string.backup_text), style = UType.Muted)
-        Spacer(Modifier.height(8.dp))
-        Row {
-            TextButton(onClick = { export.launch("temper-${LocalDate.now()}.json") }) {
-                Text(stringResource(R.string.backup_export), color = U.c.accent, style = UType.Button)
+        val current = Language.current()
+        ExpandCard(R.drawable.glyph_palette, stringResource(R.string.set_look), stringResource(R.string.set_look_sub), color = U.c.sage, soft = U.c.sageSoft) {
+            Text(stringResource(R.string.set_units), style = UType.Muted)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip("°C", settings.unit == TempUnit.C, { update { it.copy(unit = TempUnit.C) } })
+                Chip("°F", settings.unit == TempUnit.F, { update { it.copy(unit = TempUnit.F) } })
             }
-            TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
-                Text(stringResource(R.string.backup_import), color = U.c.accent, style = UType.Button)
+
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.set_appearance), style = UType.Muted)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.theme_system), settings.theme == ThemeMode.SYSTEM, { update { it.copy(theme = ThemeMode.SYSTEM) } })
+                Chip(stringResource(R.string.theme_light), settings.theme == ThemeMode.LIGHT, { update { it.copy(theme = ThemeMode.LIGHT) } })
+                Chip(stringResource(R.string.theme_dark), settings.theme == ThemeMode.DARK, { update { it.copy(theme = ThemeMode.DARK) } })
             }
+
+            Spacer(Modifier.height(8.dp))
+            Text(stringResource(R.string.language), style = UType.Muted)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Chip(stringResource(R.string.lang_system), current == Language.SYSTEM, { Language.set(Language.SYSTEM) })
+                Chip("English", current == Language.EN, { Language.set(Language.EN) })
+                Chip("Русский", current == Language.RU, { Language.set(Language.RU) })
+            }
+        }
+
+        ExpandCard(R.drawable.glyph_chest, stringResource(R.string.backup), stringResource(R.string.backup_sub), color = U.c.steel, soft = U.c.steelSoft) {
+            Text(stringResource(R.string.backup_text), style = UType.Muted)
+            Spacer(Modifier.height(8.dp))
+            Row {
+                TextButton(onClick = { export.launch("temper-${LocalDate.now()}.json") }) {
+                    Text(stringResource(R.string.backup_export), color = U.c.accent, style = UType.Button)
+                }
+                TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "application/octet-stream")) }) {
+                    Text(stringResource(R.string.backup_import), color = U.c.accent, style = UType.Button)
+                }
+            }
+        }
+
+        ExpandCard(R.drawable.glyph_ring, stringResource(R.string.help), stringResource(R.string.help_sub)) {
+            Text(stringResource(R.string.autostart_title), style = UType.Strong)
+            Spacer(Modifier.height(2.dp))
+            Text(stringResource(R.string.autostart_text), style = UType.Muted)
+            TextButton(onClick = {
+                context.startActivity(Intent(AndroidSettings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null)))
+            }) { Text(stringResource(R.string.autostart_open), color = U.c.accent, style = UType.Button) }
+            val again = stringResource(R.string.hints_again_done)
+            SoftButton(stringResource(R.string.hints_again), {
+                update { it.copy(seenHints = emptySet()) }
+                Toast.makeText(context, again, Toast.LENGTH_SHORT).show()
+            }, Modifier.fillMaxWidth(), icon = Icons.Rounded.TipsAndUpdates)
         }
     }
 

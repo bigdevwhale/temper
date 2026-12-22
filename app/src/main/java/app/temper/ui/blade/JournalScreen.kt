@@ -1,6 +1,5 @@
 package app.temper.ui.blade
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
@@ -29,6 +28,7 @@ import app.temper.ui.components.UCard
 import app.temper.ui.dayLabel
 import app.temper.ui.forge.SessionRow
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 
 /** The smith's ledger: every session, newest first. */
@@ -36,7 +36,7 @@ import app.temper.ui.theme.UType
 fun JournalScreen(data: TemperData, go: Go) {
     val st = data.stats
     val days = remember(data.sessions) { data.sessions.sortedByDescending { it.start }.groupBy { st.day(it) }.toList() }
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding()) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding()) {
         TopBar(stringResource(R.string.journal), onBack = { go.back() }) {
             IconButton(onClick = { go.session(0) }) { Icon(Icons.Rounded.Add, stringResource(R.string.session_add), tint = U.c.ink) }
         }

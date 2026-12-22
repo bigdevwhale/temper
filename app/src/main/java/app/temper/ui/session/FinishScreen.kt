@@ -2,7 +2,6 @@ package app.temper.ui.session
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,7 +27,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -37,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import app.temper.R
 import app.temper.container
 import app.temper.ui.TemperData
+import app.temper.ui.components.BLADE_RATIO
 import app.temper.ui.components.Blade
 import app.temper.ui.components.PrimaryButton
 import app.temper.ui.components.ScalePicker
@@ -52,6 +51,7 @@ import app.temper.ui.kindColor
 import app.temper.ui.temp
 import app.temper.run.Words
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 
 /** The session is quenched: a new layer on the blade, and how it felt. */
@@ -62,7 +62,7 @@ fun FinishScreen(id: Long, data: TemperData, onDone: () -> Unit) {
     if (session == null) {
         // The list may lag behind the insert for a moment; only leave if the session is really gone.
         LaunchedEffect(id) { if (c.db.dao().session(id) == null) onDone() }
-        Box(Modifier.fillMaxSize().background(U.c.bg))
+        Box(Modifier.fillMaxSize().paper())
         return
     }
     var energy by rememberSaveable { mutableIntStateOf(session.energy ?: 0) }
@@ -77,7 +77,7 @@ fun FinishScreen(id: Long, data: TemperData, onDone: () -> Unit) {
         onDone()
     }
 
-    Box(Modifier.fillMaxSize().background(U.c.bg)) {
+    Box(Modifier.fillMaxSize().paper()) {
         Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding()) {
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 18.dp)) {
                 Spacer(Modifier.height(24.dp))
@@ -85,7 +85,7 @@ fun FinishScreen(id: Long, data: TemperData, onDone: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Text(stringResource(R.string.finish_title), style = UType.Display.copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(8.dp))
-                Blade(layersOf(data.sessions), data.level, data.stats.glow, data.stats.streak, Modifier.fillMaxWidth().aspectRatio(2.9f), highlight = glow.value)
+                Blade(layersOf(data.sessions), data.level, data.stats.glow, data.stats.streak, Modifier.fillMaxWidth().aspectRatio(BLADE_RATIO), highlight = glow.value)
                 Spacer(Modifier.height(8.dp))
                 Text(content().cheer(session.start / 1000), style = UType.Quote.copy(textAlign = TextAlign.Center), modifier = Modifier.fillMaxWidth())
                 Spacer(Modifier.height(18.dp))

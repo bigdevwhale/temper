@@ -4,7 +4,15 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
+import app.temper.ui.components.ArtIcon
+import app.temper.ui.components.Banner
+import app.temper.ui.components.OnArt
+import app.temper.ui.kindArt
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,24 +25,19 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.WarningAmber
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -46,20 +49,15 @@ import androidx.compose.ui.unit.dp
 import app.temper.R
 import app.temper.container
 import app.temper.data.Kind
-import app.temper.domain.Glow
-import app.temper.ui.components.Blade
-import app.temper.ui.components.IconDisc
-import app.temper.ui.components.Layer
 import app.temper.ui.components.PrimaryButton
 import app.temper.ui.components.SelectCard
 import app.temper.ui.components.UCard
 import app.temper.ui.components.UTextField
 import app.temper.ui.content
 import app.temper.ui.kindColor
-import app.temper.ui.kindIcon
 import app.temper.ui.kindName
-import app.temper.ui.kindSoft
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
 import app.temper.ui.theme.UType
 import kotlinx.coroutines.launch
 
@@ -81,7 +79,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
         onDone()
     }
 
-    Column(Modifier.fillMaxSize().background(U.c.bg).statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
+    Column(Modifier.fillMaxSize().paper().statusBarsPadding().navigationBarsPadding().padding(horizontal = 22.dp)) {
         Row(Modifier.fillMaxWidth().padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             repeat(4) { i -> Box(Modifier.weight(1f).height(4.dp).clip(CircleShape).background(if (i <= page) U.c.accent else U.c.line)) }
         }
@@ -112,10 +110,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
 
 @Composable
 private fun Welcome() {
-    val demo = remember {
-        List(26) { Layer(it % 3 != 1, 0.4f + (it % 4) * 0.15f, it * 7919 + 13) }
-    }
-    Blade(demo, 3, Glow.HOT, 6, Modifier.fillMaxWidth().aspectRatio(2.6f))
+    Image(painterResource(R.drawable.art_forge), null, Modifier.fillMaxWidth().aspectRatio(1.2f).clip(U.RXl), contentScale = ContentScale.Crop)
     Spacer(Modifier.height(24.dp))
     Text(stringResource(R.string.ob_title), style = UType.Display)
     Spacer(Modifier.height(10.dp))
@@ -133,10 +128,10 @@ private fun Ways() {
         Kind.CONTRAST to R.string.ob_contrast,
         Kind.SAUNA to R.string.ob_sauna,
     ).forEach { (k, text) ->
-        UCard(Modifier.padding(bottom = 10.dp)) {
-            Row(verticalAlignment = Alignment.Top) {
-                IconDisc(kindIcon(k), 44.dp, kindColor(k), kindSoft(k))
-                Spacer(Modifier.width(12.dp))
+        UCard(Modifier.padding(bottom = 10.dp), padding = PaddingValues(10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ArtIcon(kindArt(k), 96.dp, shape = U.RSm)
+                Spacer(Modifier.width(14.dp))
                 Column {
                     Text(kindName(k), style = UType.Strong.copy(color = kindColor(k)))
                     Spacer(Modifier.height(2.dp))
@@ -151,10 +146,8 @@ private fun Ways() {
 
 @Composable
 private fun Safety(understood: Boolean, onChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Rounded.WarningAmber, null, tint = U.c.danger, modifier = Modifier.size(28.dp))
-        Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.ob_safety), style = UType.Title)
+    Banner(R.drawable.art_safety, Modifier.fillMaxWidth(), minHeight = 130.dp) {
+        Text(stringResource(R.string.ob_safety), style = UType.Title.copy(color = OnArt))
     }
     Spacer(Modifier.height(10.dp))
     Text(stringResource(R.string.ob_safety_text), style = UType.Sub)

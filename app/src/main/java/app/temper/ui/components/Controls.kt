@@ -30,7 +30,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
 import app.temper.ui.theme.U
+import app.temper.ui.theme.paper
+import androidx.compose.ui.graphics.compositeOver
 import app.temper.ui.theme.UType
 
 /** − value + */
@@ -84,8 +88,8 @@ fun SelectCard(
         modifier
             .fillMaxWidth()
             .clip(U.RMd)
-            .background(if (selected) color.copy(alpha = 0.12f) else U.c.surface)
-            .border(if (selected) 1.5.dp else 1.dp, if (selected) color.copy(alpha = 0.7f) else U.c.line, U.RMd)
+            .paper(if (selected) color.copy(alpha = 0.16f).compositeOver(U.c.surface) else U.c.surface)
+            .border(if (selected) 2.dp else 0.dp, if (selected) color else Color.Transparent, U.RMd)
             .clickable(onClick = onClick)
             .padding(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -101,7 +105,7 @@ fun SelectCard(
 @Composable
 fun Stat(value: String, label: String, modifier: Modifier = Modifier, color: Color = U.c.ink) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = UType.Number.copy(color = color), maxLines = 1)
+        Text(value, style = UType.Number.copy(color = color), modifier = Modifier.padding(horizontal = 5.dp), maxLines = 1, autoSize = TextAutoSize.StepBased(13.sp, 25.sp, 0.5.sp))
         Text(label, style = UType.Small.copy(textAlign = TextAlign.Center), maxLines = 2)
     }
 }

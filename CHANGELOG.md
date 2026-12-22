@@ -6,6 +6,29 @@ line "<!-- tg", then 2-4 short lines in Russian for users (what is new, what is 
 then close it like any HTML comment. The release notes carry it, and the chat bot posts those lines.
 -->
 
+## [1.1.0] - 2026-12-22
+
+### Added
+- Hints on the first visit: a short walk around the forge, and one-time notes on the setup screens and the blade. Bring them back any time in Me → Help.
+- Gouache pictures across the app: the three ways to temper, trials, every article and the welcome screens; painted icons for places and iron medallions for the marks.
+- A clear first step on the forge for those who have no sessions yet.
+
+### Changed
+- The blade is now a painted dagger; your folds, temper colour, heat and frost lie over its steel.
+- A new app icon: the painted dagger.
+- A new look to go with the pictures: soot and bone paper, clay, slate and ochre, a book typeface (Alegreya), hand-cut edges and brush-painted icons.
+- A calmer forge: the week as two rings, the chain in the header, and no empty sections.
+- The blade screen is split into Days, Numbers and Marks; settings are grouped and open on tap; program notes show only for the chosen program.
+
+### Fixed
+- Long times in Numbers no longer lose their minutes.
+
+<!-- tg
+Новый вид, нарисованный гуашью: кинжал, иллюстрации, клейма и иконка приложения.
+Главный экран, клинок и настройки стали проще и чище.
+При первом входе приложение показывает, что где находится.
+-->
+
 ## [1.0.1] - 2026-10-25
 
 ### Added
