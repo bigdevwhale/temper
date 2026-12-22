@@ -53,7 +53,7 @@ Temper — таймер, проводник и журнал для холодн�
   <tr>
     <td><img src="docs/screenshots/finish.ru.png" alt="Новый слой" /></td>
     <td><img src="docs/screenshots/blade.ru.png" alt="Клинок" /></td>
-    <td><img src="docs/screenshots/marks.ru.png" alt="Линия страха и клейма" /></td>
+    <td><img src="docs/screenshots/marks.ru.png" alt="Клейма мастера" /></td>
     <td><img src="docs/screenshots/learn.ru.png" alt="Знания" /></td>
   </tr>
 </table>

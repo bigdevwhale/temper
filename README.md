@@ -53,7 +53,7 @@ Temper is a timer, a guide and a ledger for cold water, contrast showers and the
   <tr>
     <td><img src="docs/screenshots/finish.png" alt="A new layer" /></td>
     <td><img src="docs/screenshots/blade.png" alt="The blade" /></td>
-    <td><img src="docs/screenshots/marks.png" alt="Fear line and marks" /></td>
+    <td><img src="docs/screenshots/marks.png" alt="Maker's marks" /></td>
     <td><img src="docs/screenshots/learn.png" alt="Learn" /></td>
   </tr>
 </table>
